@@ -1,0 +1,72 @@
+-- إعدادات الهيت بوكس (Hitbox)
+_G.HitboxSize = 20 -- حجم الصندوق حول اللاعب (كبره مثل ما بدك)
+_G.HitboxEnabled = false
+
+-- خدمات النظام
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+
+-- 1. إنشاء الدائرة الصغيرة المتحركة (الزر العائم)
+local ScreenGui = Instance.new("ScreenGui", CoreGui)
+local FloatingCircle = Instance.new("ImageButton", ScreenGui)
+FloatingCircle.Size = UDim2.new(0, 45, 0, 45)
+FloatingCircle.Position = UDim2.new(0, 50, 0.5, 0)
+FloatingCircle.BackgroundColor3 = Color3.fromRGB(85, 170, 255)
+Instance.new("UICorner", FloatingCircle).CornerRadius = UDim.new(1, 0)
+FloatingCircle.Draggable = true -- سحب الدائرة
+
+-- 2. القائمة الرئيسية
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 160, 0, 90)
+MainFrame.Position = UDim2.new(0.5, -80, 0.5, -45)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.Visible = false
+Instance.new("UICorner", MainFrame)
+
+local ToggleBtn = Instance.new("TextButton", MainFrame)
+ToggleBtn.Size = UDim2.new(0, 140, 0, 40)
+ToggleBtn.Position = UDim2.new(0, 10, 0, 35)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+ToggleBtn.Text = "Hitbox: OFF"
+ToggleBtn.TextColor3 = Color3.new(1, 1, 1)
+Instance.new("UICorner", ToggleBtn)
+
+-- 3. منطق تشغيل وإغلاق المنيو
+FloatingCircle.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    _G.HitboxEnabled = not _G.HitboxEnabled
+    if _G.HitboxEnabled then
+        ToggleBtn.Text = "Hitbox: ON"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+    else
+        ToggleBtn.Text = "Hitbox: OFF"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+    end
+end)
+
+-- 4. وظيفة تكبير حجم اللاعبين (Hitbox Expander)
+RunService.RenderStepped:Connect(function()
+    if _G.HitboxEnabled then
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= Players.LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                local part = player.Character.HumanoidRootPart
+                part.Size = Vector3.new(_G.HitboxSize, _G.HitboxSize, _G.HitboxSize)
+                part.Transparency = 0.7 -- عشان تشوف الصندوق الكبير حول اللاعب
+                part.BrickColor = BrickColor.new("Really blue")
+                part.CanCollide = false
+            end
+        end
+    else
+        -- إعادة الحجم الطبيعي عند الإطفاء
+        for _, player in pairs(Players:GetPlayers()) do
+            if player ~= Players.LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                player.Character.HumanoidRootPart.Size = Vector3.new(2, 2, 1)
+                player.Character.HumanoidRootPart.Transparency = 1
+            end
+        end
+    end
+end)
